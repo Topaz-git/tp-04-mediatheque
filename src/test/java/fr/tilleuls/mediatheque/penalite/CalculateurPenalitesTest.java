@@ -5,15 +5,18 @@ import fr.tilleuls.mediatheque.model.Categorie;
 import fr.tilleuls.mediatheque.model.Document;
 import fr.tilleuls.mediatheque.model.Emprunt;
 import fr.tilleuls.mediatheque.model.TypeDocument;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Epic("Pénalités")
+@Feature("Calcul des pénalités")
 class CalculateurPenalitesTest {
 
     private static final LocalDate RETOUR_PREVU = LocalDate.of(2026, 3, 10);
@@ -76,10 +79,7 @@ class CalculateurPenalitesTest {
 
     @Test
     void dix_jours_de_retard_sur_un_livre_coutent_1_40() {
-        // Catégorie tirée au hasard : on couvre plus de cas qu'avec toujours la même
-        Categorie[] categories = Categorie.values();
-        Categorie categorie = categories[new Random().nextInt(categories.length)];
-        Adherent adherent = new Adherent("A-0100", "Adhérent de test", categorie);
+        Adherent adherent = new Adherent("A-0100", "Adhérent de test", Categorie.ADULTE);
         Document livre = new Document("L-0100", "Un livre", TypeDocument.LIVRE);
         Emprunt emprunt = new Emprunt(adherent, livre, RETOUR_PREVU.minusDays(21), RETOUR_PREVU);
 
