@@ -145,7 +145,12 @@ jobs:
           path: rapports-api/
       - name: Logs de l'API
         if: failure()
-        run: cat api.log
+        run: |
+          if [ -f api.log ]; then
+            cat api.log
+          else
+            echo "api.log absent : l'API n'a pas été démarrée (échec à une étape précédente)."
+          fi
 
   performance:
     needs: tests-api
