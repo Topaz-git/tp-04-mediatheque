@@ -314,6 +314,7 @@ public class ServeurApi {
                     "default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'none'; "
                     + "style-src 'none'; img-src 'none'; font-src 'none'; frame-ancestors 'none'; "
                     + "form-action 'none'; connect-src 'none'");
+            entetes.set("Cross-Origin-Opener-Policy", "same-origin");
             entetes.set("X-Frame-Options", "DENY");
         }
         echange.sendResponseHeaders(statut, corps.length);
