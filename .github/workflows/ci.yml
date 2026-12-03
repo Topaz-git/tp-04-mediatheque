@@ -120,7 +120,22 @@ jobs:
           tar xzf ${archive}
           echo "$PWD/hurl-${HURL_VERSION}-x86_64-unknown-linux-gnu/bin" >> "$GITHUB_PATH"
       - name: Construire le jar
-        run: ./mvnw -B package -DskipTests
+        run: |
+          for attempt in 1 2 3; do
+            log_file="$(mktemp)"
+            if ./mvnw -B -U package -DskipTests 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+            if ! grep -q 'status code: 429' "$log_file" || [ "$attempt" -eq 3 ]; then
+              rm -f "$log_file"
+              exit 1
+            fi
+            rm -f "$log_file"
+            delay=$((attempt * 20))
+            echo "Maven Central returned HTTP 429; retrying in ${delay}s."
+            sleep "$delay"
+          done
       - name: Démarrer l'API
         run: |
           java -jar target/mediatheque-api.jar > api.log 2>&1 &
