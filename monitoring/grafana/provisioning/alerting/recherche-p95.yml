@@ -1,0 +1,59 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: mediatheque-api
+    folder: Médiathèque
+    interval: 10s
+    rules:
+      - uid: mediatheque_search_p95
+        title: P95 recherche supérieur à 300 ms
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: 1000 * histogram_quantile(0.95, sum by (le) (rate(mediatheque_http_request_duration_seconds_bucket{path="/api/documents"}[1m])))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 300
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Le P95 de la recherche dépasse 300 ms
+          description: Le temps de réponse P95 de /api/documents dépasse 300 ms depuis au moins une minute.
+        labels:
+          severity: warning

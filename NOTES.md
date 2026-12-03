@@ -33,3 +33,21 @@ Mesures visibles sur la capture Prometheus pendant le test :
 - P95 : **4,9985 ms**, soit environ **5,00 ms**.
 - Séries après correction des labels : **31** sur la capture. Une seconde mesure est nécessaire pour confirmer que le nombre reste stable pendant une autre charge.
 - Séries avant correction des labels : **non mesuré**. La correction était déjà en place lors de cette capture.
+
+## MED-404 - Dashboard et alerte Grafana
+
+Le dashboard versionné dans `monitoring/grafana/dashboards/mediatheque-api.json`
+affiche le débit, le taux d'erreurs 5xx et le P95 par route. Grafana 13.3.1 l'a
+chargé depuis le dépôt.
+
+La règle `monitoring/grafana/provisioning/alerting/recherche-p95.yml` surveille le
+P95 de `/api/documents` et passe en alerte au-dessus de 300 ms pendant une minute.
+Grafana 13.3.1 l'a chargée depuis le dépôt.
+
+Résultat du test de régression MED-403, observé le 03/12/2026 (heures approximatives
+d'après les captures Grafana) :
+
+- Passage à **Firing** vers **15 h 55** ; le P95 affiché était d'environ **4 650 ms**.
+- Retour à **Normal** vers **15 h 58**, après restauration et redémarrage de l'API.
+- Après redémarrage, des requêtes de recherche de vérification ont confirmé un P95
+  Prometheus de **23,125 ms** (15 h 59).
