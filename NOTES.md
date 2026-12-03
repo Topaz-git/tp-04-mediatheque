@@ -14,3 +14,5 @@ reste couvert par le test dédié `un_enfant_ne_paie_jamais_de_penalite`.
 La CI restait verte grâce à `<rerunFailingTestsCount>2</rerunFailingTestsCount>` dans
 la configuration du plugin Maven Surefire: Maven exécutait automatiquement une nouvelle
 tentative après un échec, masquant ainsi l'instabilité si une exécution suivante passait.
+
+# MED-402 : essai de tendance 1
