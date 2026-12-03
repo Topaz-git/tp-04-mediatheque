@@ -305,10 +305,15 @@ public class ServeurApi {
         entetes.set("Access-Control-Allow-Origin", ORIGINE_PORTAIL);
         entetes.set("Vary", "Origin");
         entetes.set("X-Content-Type-Options", "nosniff");
+        entetes.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+        entetes.set("Cross-Origin-Embedder-Policy", "require-corp");
         // Les réponses (disponibilité, réservations) changent à chaque emprunt : pas de cache.
         entetes.set("Cache-Control", "no-store");
         if (type.startsWith("text/html")) {
-            entetes.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+            entetes.set("Content-Security-Policy",
+                    "default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'none'; "
+                    + "style-src 'none'; img-src 'none'; font-src 'none'; frame-ancestors 'none'; "
+                    + "form-action 'none'; connect-src 'none'");
             entetes.set("X-Frame-Options", "DENY");
         }
         echange.sendResponseHeaders(statut, corps.length);
