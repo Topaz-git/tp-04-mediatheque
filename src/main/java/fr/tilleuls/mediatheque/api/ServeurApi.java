@@ -123,8 +123,10 @@ public class ServeurApi {
         } finally {
             String methode = echange.getRequestMethod();
             String chemin = echange.getRequestURI().getPath();
-            requetes.labelValues(methode, chemin, String.valueOf(echange.getResponseCode())).inc();
-            durees.labelValues(methode, chemin).observe((System.nanoTime() - debut) / 1e9);
+            String methodeMetrique = methodeMetrique(methode);
+            String routeMetrique = routeMetrique(methode, chemin);
+            requetes.labelValues(methodeMetrique, routeMetrique, String.valueOf(echange.getResponseCode())).inc();
+            durees.labelValues(methodeMetrique, routeMetrique).observe((System.nanoTime() - debut) / 1e9);
             echange.close();
         }
     }
@@ -297,6 +299,32 @@ public class ServeurApi {
 
     private void repondre(HttpExchange echange, int statut, Object corps) throws IOException {
         envoyer(echange, statut, "application/json; charset=utf-8", json.writeValueAsBytes(corps));
+    }
+
+    static String methodeMetrique(String methode) {
+        return switch (methode) {
+            case "GET", "POST" -> methode;
+            default -> "OTHER";
+        };
+    }
+
+    static String routeMetrique(String methode, String chemin) {
+        if (methode.equals("GET")) {
+            if (chemin.equals("/") || chemin.equals("/metrics") || chemin.equals("/health")
+                    || chemin.equals("/api/documents")) {
+                return chemin;
+            }
+            if (chemin.startsWith("/api/documents/")) {
+                return "/api/documents/{code}";
+            }
+            if (chemin.startsWith("/api/adherents/") && chemin.endsWith("/reservations")) {
+                return "/api/adherents/{numero}/reservations";
+            }
+        } else if (methode.equals("POST")
+                && (chemin.equals("/api/emprunts") || chemin.equals("/api/reservations"))) {
+            return chemin;
+        }
+        return "other";
     }
 
     private void envoyer(HttpExchange echange, int statut, String type, byte[] corps) throws IOException {

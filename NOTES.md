@@ -16,3 +16,20 @@ la configuration du plugin Maven Surefire: Maven exécutait automatiquement une 
 tentative après un échec, masquant ainsi l'instabilité si une exécution suivante passait.
 
 # MED-402 : essai de tendance 1
+
+## MED-403 - Prometheus
+
+Requêtes PromQL à exécuter pendant la charge :
+
+- Débit total en requêtes par seconde : `sum(rate(mediatheque_http_requests_total[1m]))`
+- Pourcentage de réponses HTTP 5xx : `100 * (sum(rate(mediatheque_http_requests_total{status=~"5.."}[1m])) or vector(0)) / sum(rate(mediatheque_http_requests_total[1m]))`
+- P95 en millisecondes : `1000 * histogram_quantile(0.95, sum by (le) (rate(mediatheque_http_request_duration_seconds_bucket[1m])))`
+- Nombre de séries `mediatheque_http_*` : `count({__name__=~"mediatheque_http.*"})`
+
+Mesures visibles sur la capture Prometheus pendant le test :
+
+- Débit : **100,2 requêtes/s**.
+- Taux d'erreurs 5xx : **0 %**. La requête initiale n'affichait aucune série, car aucune réponse 5xx n'avait été observée.
+- P95 : **4,9985 ms**, soit environ **5,00 ms**.
+- Séries après correction des labels : **31** sur la capture. Une seconde mesure est nécessaire pour confirmer que le nombre reste stable pendant une autre charge.
+- Séries avant correction des labels : **non mesuré**. La correction était déjà en place lors de cette capture.

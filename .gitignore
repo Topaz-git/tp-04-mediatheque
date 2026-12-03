@@ -9,6 +9,9 @@ resultats.jtl
 rapport-jmeter/
 jmeter.log
 
+# Prometheus local time-series database (MED-403)
+/data/
+
 # Rapports Allure générés en local (MED-401). allure-results/ à la racine : créé quand on
 # lance les tests depuis l'IDE, qui ignore la configuration de surefire.
 allure-report/
