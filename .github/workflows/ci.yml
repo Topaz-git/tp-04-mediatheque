@@ -180,10 +180,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Cache JMeter ${{ env.JMETER_VERSION }}
+        id: cache-jmeter
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/apache-jmeter-${{ env.JMETER_VERSION }}
+          key: jmeter-${{ runner.os }}-${{ env.JMETER_VERSION }}
       - name: Installer JMeter ${{ env.JMETER_VERSION }}
+        if: steps.cache-jmeter.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz | tar xz
-          echo "$PWD/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
+          curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz | tar xz -C "$RUNNER_TEMP"
+      - name: Ajouter JMeter au PATH
+        run: echo "$RUNNER_TEMP/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Construire le jar
         run: ./mvnw -B package -DskipTests
       - name: Démarrer l'API
